@@ -7,10 +7,12 @@ app = Flask(__name__)
 
 DATABASE = "tasks.db"
 
+
 def get_db():
     db = sqlite3.connect(DATABASE)
     db.row_factory = sqlite3.Row
     return db
+
 
 def init_db():
     with get_db() as db:
@@ -23,6 +25,11 @@ def init_db():
             )
         """)
 
+
+# Initialize database when the application loads
+init_db()
+
+
 @app.route("/")
 def home():
     return jsonify({
@@ -30,15 +37,18 @@ def home():
         "message": "Application is running"
     })
 
+
 @app.route("/health")
 def health():
     return jsonify({"status": "healthy"})
+
 
 @app.route("/tasks", methods=["GET"])
 def get_tasks():
     with get_db() as db:
         tasks = db.execute("SELECT * FROM tasks").fetchall()
     return jsonify([dict(task) for task in tasks])
+
 
 @app.route("/tasks", methods=["POST"])
 def add_task():
@@ -57,6 +67,6 @@ def add_task():
 
     return jsonify({"id": task_id, "title": title}), 201
 
+
 if __name__ == "__main__":
-    init_db()
     app.run(host="0.0.0.0", port=5000)
